@@ -354,6 +354,7 @@ class Slot(
                         val ir = try { cdnGet(u) } catch (e: Exception) { null }
                         if (ir != null && ir.code in 200..299) {
                             cache[u.substringBefore('?')] = ir.body
+                            if (onBlur) markBlur(u.substringBefore('?'))
                             q.offer(Captured(u, "seg", cdnH, pageUrl)); initSent = u
                         }
                     }
@@ -377,6 +378,8 @@ class Slot(
                 countRate(body.size)
                 cache[key] = body
                 trimCache()
+                // 티켓방 흐린 화면 목록에서 받은 조각: 주소에 'blurred'가 없어도 흐린 화면으로 표시 (일반 파일에 섞이지 않게)
+                if (onBlur) markBlur(key)
                 q.offer(Captured(full, "seg", cdnH, pageUrl))
                 if (!switchedOff) {
                     switchedOff = true
@@ -977,6 +980,9 @@ class Slot(
     private var blurPath: String? = null
     private var blurUri: android.net.Uri? = null
     private var blurName = ""
+    /** 직접 받기에서 티켓방 흐린 화면 목록으로 받은 조각들 (주소만으로는 구분이 안 될 때) */
+    private val blurKeys = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
+    private fun markBlur(key: String) { blurKeys.add(key); if (blurKeys.size > 500) synchronized(blurKeys) { blurKeys.remove(blurKeys.first()) } }
     private var blurTrack: String? = null
     private var blurBytes = 0L
 
@@ -1119,7 +1125,7 @@ class Slot(
                 val sid = Sniff.streamId(c.url)
                 if (streamId == null && !Sniff.isInit(c.url)) { streamId = sid; log("방송 번호: $sid") }
                 if (streamId != null && sid != streamId) continue
-                val track = Sniff.trackOf(c.url)
+                val track = Sniff.trackOf(c.url).let { t -> if (blurKeys.contains(key) && !t.contains("blurred", true)) t + "_blurred" else t }
                 if (Sniff.isInit(c.url)) { lastInit[track] = c; continue }
                 // 티켓방 흐린 화면(이름에 blurred): 원래 파일엔 넣지 않고 '(티켓방 흐림)' 파일에 따로 저장
                 if (track.contains("blurred", true)) {
