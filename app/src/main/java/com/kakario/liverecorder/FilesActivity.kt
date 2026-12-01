@@ -198,6 +198,7 @@ class FilesActivity : Activity() {
         }
         setName(convName, tc?.name ?: "")
         if (Encoder.on(this)) { convLine.text = Encoder.currentName?.let { "인코딩폰 ${Encoder.stage} ${Encoder.percent}%" } ?: "인코딩폰: 기다리는 중"; setName(convName, Encoder.currentName ?: "") }
+        else if (tc == null && Encoder.currentName != null) { convLine.text = "변환 돕기 ${Encoder.stage} ${Encoder.percent}%"; setName(convName, Encoder.currentName ?: "") }
         val uc = Uploader.current
         upLine.text = when {
             !FtpConfig.ready(this) -> "업로드: NAS 설정을 먼저 해 주세요"

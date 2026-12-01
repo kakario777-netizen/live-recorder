@@ -863,6 +863,10 @@ class MainActivity : Activity() {
             if (v && !FtpConfig.ready(ctx)) Toast.makeText(ctx, "먼저 NAS 설정을 해 주세요", Toast.LENGTH_SHORT).show()
         }
         line()
+        toggle("쉴 때 변환대기 도와주기", "할 일이 없고 충전 중이거나 배터리 50% 이상일 때, NAS '_변환대기'의 큰 파일을 한 개씩 가져가 변환해서 원래 폴더에 올림", Encoder.helpOn(ctx)) { v ->
+            Encoder.setHelp(ctx, v)
+        }
+        line()
         toggle("검은 화면 켜 두기", "화면이 꺼지면 변환이 느려지는 폰용 · 할 일이 있으면 밝기 최저 검은 화면으로 켜 둔 채 변환 (충전 중 권장)", KeepOnActivity.on(ctx)) { v ->
             KeepOnActivity.set(ctx, v)
             if (v) startActivity(Intent(ctx, KeepOnActivity::class.java))
